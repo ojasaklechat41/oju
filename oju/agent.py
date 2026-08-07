@@ -1,6 +1,8 @@
 import os
 from typing import Optional
+
 from . import providers
+
 
 def Agent(
     agent_name: str,
@@ -8,7 +10,7 @@ def Agent(
     provider: str,
     api_key: str,
     prompt_input: str,
-    custom_system_prompt: Optional[str] = None
+    custom_system_prompt: Optional[str] = None,
 ) -> str:
     """
     Executes an agent using the specified model provider and prompt.
@@ -19,7 +21,8 @@ def Agent(
         provider: One of 'openai', 'claude', or 'gemini'.
         api_key: API key for the respective provider.
         prompt_input: User input to be processed by the agent.
-        custom_system_prompt: Optional custom system prompt that overrides the file-based one.
+        custom_system_prompt: Optional custom system prompt that overrides the
+            file-based one.
 
     Returns:
         str: The generated response from the model.
@@ -37,42 +40,43 @@ def Agent(
             os.path.dirname(__file__), "prompts", agent_name, "prompt.txt"
         )
         try:
-            with open(prompt_path, "r", encoding='utf-8') as f:
+            with open(prompt_path, "r", encoding="utf-8") as f:
                 system_prompt = f.read().strip()
             if not system_prompt:
                 raise ValueError(f"Prompt file {prompt_path} is empty")
         except FileNotFoundError as e:
             raise FileNotFoundError(
                 f"Prompt file not found: {prompt_path}. "
-                "Please ensure the agent_name corresponds to an existing prompt directory."
+                "Please ensure the agent_name corresponds to an existing "
+                "prompt directory."
             ) from e
-    
+
     if not api_key:
         raise ValueError(f"API key for {provider} is required")
-    
+
     if not prompt_input or not prompt_input.strip():
         raise ValueError("Prompt input cannot be empty")
-    
+
     # Map of supported providers to their respective functions
     provider_functions = {
         "openai": providers.call_openai,
         "claude": providers.call_claude,
         "gemini": providers.call_gemini,
     }
-    
+
     if provider not in provider_functions:
         raise ValueError(
             f"Unsupported provider: {provider}. "
             f"Supported providers are: {', '.join(provider_functions.keys())}"
         )
-    
+
     try:
         # Call the appropriate provider function
         return provider_functions[provider](
             model=model,
             system_prompt=system_prompt,
             prompt=prompt_input,
-            api_key=api_key
+            api_key=api_key,
         )
     except Exception as e:
         raise Exception(
