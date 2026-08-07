@@ -74,6 +74,8 @@ def Agent(
             prompt=prompt_input,
             api_key=api_key
         )
+    except ValueError:
+        raise
     except Exception as e:
         raise Exception(
             f"Error getting completion from {provider} ({model}): {str(e)}"
