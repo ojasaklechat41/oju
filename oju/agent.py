@@ -8,7 +8,8 @@ def Agent(
     provider: str,
     api_key: str,
     prompt_input: str,
-    custom_system_prompt: Optional[str] = None
+    custom_system_prompt: Optional[str] = None,
+    disable_safety_filters: bool = False
 ) -> str:
     """
     Executes an agent using the specified model provider and prompt.
@@ -20,6 +21,9 @@ def Agent(
         api_key: API key for the respective provider.
         prompt_input: User input to be processed by the agent.
         custom_system_prompt: Optional custom system prompt that overrides the file-based one.
+        disable_safety_filters: Gemini-only. If True, disable Gemini's content-safety
+            filtering (BLOCK_NONE for all categories). If False (default), Gemini's own
+            default filtering applies. Ignored for other providers.
 
     Returns:
         str: The generated response from the model.
@@ -68,12 +72,15 @@ def Agent(
     
     try:
         # Call the appropriate provider function
-        return provider_functions[provider](
-            model=model,
-            system_prompt=system_prompt,
-            prompt=prompt_input,
-            api_key=api_key
-        )
+        call_kwargs = {
+            "model": model,
+            "system_prompt": system_prompt,
+            "prompt": prompt_input,
+            "api_key": api_key,
+        }
+        if provider == "gemini":
+            call_kwargs["disable_safety_filters"] = disable_safety_filters
+        return provider_functions[provider](**call_kwargs)
     except Exception as e:
         raise Exception(
             f"Error getting completion from {provider} ({model}): {str(e)}"

@@ -151,6 +151,77 @@ def test_unsupported_provider():
     
     assert "Unsupported provider" in str(excinfo.value)
 
+def test_agent_gemini_forwards_disable_safety_filters(create_test_prompt_file):
+    """Test that Agent() forwards disable_safety_filters to call_gemini."""
+    with patch('oju.providers.call_gemini') as mock_call:
+        mock_call.return_value = "Test response"
+
+        response = agent.Agent(
+            agent_name="test_agent",
+            model="gemini-pro",
+            provider="gemini",
+            api_key="test_key",
+            prompt_input="Test input",
+            custom_system_prompt="Custom system prompt",
+            disable_safety_filters=True
+        )
+
+        assert response == "Test response"
+        mock_call.assert_called_once_with(
+            model="gemini-pro",
+            system_prompt="Custom system prompt",
+            prompt="Test input",
+            api_key="test_key",
+            disable_safety_filters=True
+        )
+
+
+def test_agent_gemini_default_disable_safety_filters(create_test_prompt_file):
+    """Test that Agent() defaults disable_safety_filters to False for gemini."""
+    with patch('oju.providers.call_gemini') as mock_call:
+        mock_call.return_value = "Test response"
+
+        agent.Agent(
+            agent_name="test_agent",
+            model="gemini-pro",
+            provider="gemini",
+            api_key="test_key",
+            prompt_input="Test input",
+            custom_system_prompt="Custom system prompt"
+        )
+
+        mock_call.assert_called_once_with(
+            model="gemini-pro",
+            system_prompt="Custom system prompt",
+            prompt="Test input",
+            api_key="test_key",
+            disable_safety_filters=False
+        )
+
+
+def test_agent_openai_does_not_forward_disable_safety_filters(create_test_prompt_file):
+    """Test that Agent() does not forward disable_safety_filters to non-gemini providers."""
+    with patch('oju.providers.call_openai') as mock_call:
+        mock_call.return_value = "Test response"
+
+        agent.Agent(
+            agent_name="test_agent",
+            model="gpt-4",
+            provider="openai",
+            api_key="test_key",
+            prompt_input="Test input",
+            custom_system_prompt="Custom system prompt",
+            disable_safety_filters=True
+        )
+
+        mock_call.assert_called_once_with(
+            model="gpt-4",
+            system_prompt="Custom system prompt",
+            prompt="Test input",
+            api_key="test_key"
+        )
+
+
 def test_agent_api_error_handling(tmp_path, monkeypatch):
     """Test agent's error handling when API call fails."""
     # Create test prompt directory and file

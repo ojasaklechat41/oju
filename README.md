@@ -217,6 +217,30 @@ gemini_response = Agent(
 )
 ```
 
+#### Gemini content-safety filtering
+
+`Agent()` (and `call_gemini()` directly) accept a Gemini-only `disable_safety_filters: bool`
+parameter, default `False`:
+
+- `disable_safety_filters=False` (default): no `safety_settings` are passed to Gemini, so
+  Gemini's own default content-safety filtering applies.
+- `disable_safety_filters=True`: all four safety categories (`HARASSMENT`, `HATE_SPEECH`,
+  `SEXUALLY_EXPLICIT`, `DANGEROUS_CONTENT`) are set to `BLOCK_NONE`, disabling Gemini's
+  content-safety filtering.
+
+```python
+gemini_response = Agent(
+    agent_name="expert",
+    model="gemini-pro",
+    provider="gemini",
+    api_key=os.getenv("GOOGLE_API_KEY"),
+    prompt_input="What are the latest trends in AI?",
+    disable_safety_filters=True  # opt in to disabling Gemini's safety filters
+)
+```
+
+This parameter is ignored for `provider="openai"` and `provider="claude"`.
+
 ### Performance Optimization
 
 For better performance with large prompts or multiple requests:

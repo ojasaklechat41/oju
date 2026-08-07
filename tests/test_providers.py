@@ -438,6 +438,54 @@ def test_call_gemini_permission_denied():
         assert "Invalid Google AI API key" in str(exc_info.value)
 
 
+def test_call_gemini_default_does_not_disable_safety_filters():
+    """Test that a default call_gemini() does not force BLOCK_NONE safety settings."""
+    with patch('oju.providers.genai') as mock_genai:
+        mock_model = MagicMock()
+        mock_response = MagicMock()
+        mock_response.text = "Test response from Gemini"
+        mock_model.generate_content.return_value = mock_response
+        mock_genai.GenerativeModel.return_value = mock_model
+
+        response = call_gemini(
+            model="gemini-pro",
+            system_prompt="Test system prompt",
+            prompt="Test input",
+            api_key="test_key"
+        )
+
+        assert response == "Test response from Gemini"
+        _, kwargs = mock_model.generate_content.call_args
+        assert "safety_settings" not in kwargs
+
+
+def test_call_gemini_disable_safety_filters_true():
+    """Test that disable_safety_filters=True passes the all-BLOCK_NONE safety settings."""
+    with patch('oju.providers.genai') as mock_genai:
+        mock_model = MagicMock()
+        mock_response = MagicMock()
+        mock_response.text = "Test response from Gemini"
+        mock_model.generate_content.return_value = mock_response
+        mock_genai.GenerativeModel.return_value = mock_model
+
+        response = call_gemini(
+            model="gemini-pro",
+            system_prompt="Test system prompt",
+            prompt="Test input",
+            api_key="test_key",
+            disable_safety_filters=True
+        )
+
+        assert response == "Test response from Gemini"
+        _, kwargs = mock_model.generate_content.call_args
+        assert kwargs["safety_settings"] == {
+            "HARASSMENT": "BLOCK_NONE",
+            "HATE_SPEECH": "BLOCK_NONE",
+            "SEXUALLY_EXPLICIT": "BLOCK_NONE",
+            "DANGEROUS_CONTENT": "BLOCK_NONE",
+        }
+
+
 def test_call_gemini_invalid_argument():
     """Test Gemini API call with InvalidArgument error."""
     with patch('oju.providers.genai') as mock_genai:
