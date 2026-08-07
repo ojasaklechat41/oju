@@ -1,6 +1,6 @@
 openai
 anthropic
-google-genai
+google-generativeai>=0.8.5
 python-dotenv
 sphinx
 sphinx_rtd_theme
