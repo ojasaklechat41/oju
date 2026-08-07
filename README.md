@@ -52,7 +52,8 @@ pip install oju
 
 ### Setting Up API Keys
 
-Set your API keys as environment variables or in a `.env` file:
+Set your API keys as environment variables or in a `.env` file. A `.env` file in your
+working directory is loaded automatically when you `import oju` — no extra setup required:
 
 ```bash
 # .env file
@@ -115,7 +116,9 @@ Because light attracts bugs! 🐛
 
 ### Environment Configuration
 
-For better security and flexibility, manage your configuration using environment variables or a `.env` file:
+For better security and flexibility, manage your configuration using environment variables or a `.env` file.
+OJU loads a `.env` file from your working directory automatically on `import oju`, so the variables
+below are available via `os.getenv(...)` with no `load_dotenv()` call needed:
 
 ```python
 # .env file
