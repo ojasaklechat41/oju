@@ -182,3 +182,35 @@ def test_agent_api_error_handling(tmp_path, monkeypatch):
         
         assert "Error getting completion from openai (gpt-4): API Error" in str(exc_info.value)
         mock_call.assert_called_once()
+
+def test_agent_propagates_provider_value_error(tmp_path, monkeypatch):
+    """Test agent propagates a provider's ValueError unchanged (e.g. invalid API key)."""
+    # Create test prompt directory and file
+    prompt_dir = tmp_path / "oju" / "prompts" / "test_agent"
+    prompt_dir.mkdir(parents=True, exist_ok=True)
+    prompt_file = prompt_dir / "prompt.txt"
+    prompt_content = "Test system prompt from file"
+    prompt_file.write_text(prompt_content)
+
+    # Mock the file path resolution to use our temp directory
+    def mock_join(*args):
+        if 'prompts' in args and 'test_agent' in args:
+            return str(prompt_file)
+        return os.path.join(*args)
+
+    monkeypatch.setattr(os.path, 'join', mock_join)
+
+    with patch('oju.providers.call_openai') as mock_call:
+        mock_call.side_effect = ValueError("Invalid OpenAI API key")
+
+        with pytest.raises(ValueError) as exc_info:
+            agent.Agent(
+                agent_name="test_agent",
+                model="gpt-4",
+                provider="openai",
+                api_key="test_key",
+                prompt_input="Test input"
+            )
+
+        assert "Invalid OpenAI API key" in str(exc_info.value)
+        mock_call.assert_called_once()
