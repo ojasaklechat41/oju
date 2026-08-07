@@ -93,7 +93,13 @@ def call_claude(model: str, system_prompt: str, prompt: str, api_key: str) -> st
         raise Exception(error_msg) from e
 
 
-def call_gemini(model: str, system_prompt: str, prompt: str, api_key: str) -> str:
+def call_gemini(
+    model: str,
+    system_prompt: str,
+    prompt: str,
+    api_key: str,
+    disable_safety_filters: bool = False,
+) -> str:
     """
     Call the Google Gemini API with the given parameters.
 
@@ -102,6 +108,9 @@ def call_gemini(model: str, system_prompt: str, prompt: str, api_key: str) -> st
         system_prompt: The system prompt to guide the model's behavior.
         prompt: The user's input prompt.
         api_key: The Google AI API key.
+        disable_safety_filters: If True, disable Gemini's content-safety
+            filtering by setting all four categories to BLOCK_NONE. If
+            False (default), Gemini's own default filtering applies.
 
     Returns:
         The generated text response from the model.
@@ -116,20 +125,21 @@ def call_gemini(model: str, system_prompt: str, prompt: str, api_key: str) -> st
     try:
         genai.configure(api_key=api_key)
         model_instance = genai.GenerativeModel(model_name=model)
-        
+
         # Combine system prompt and user prompt
         full_prompt = f"{system_prompt}\n\nUser: {prompt}\n\nAssistant:"
-        
-        response = model_instance.generate_content(
-            full_prompt,
-            safety_settings={
+
+        generate_content_kwargs = {}
+        if disable_safety_filters:
+            generate_content_kwargs["safety_settings"] = {
                 "HARASSMENT": "BLOCK_NONE",
                 "HATE_SPEECH": "BLOCK_NONE",
                 "SEXUALLY_EXPLICIT": "BLOCK_NONE",
                 "DANGEROUS_CONTENT": "BLOCK_NONE",
             }
-        )
-        
+
+        response = model_instance.generate_content(full_prompt, **generate_content_kwargs)
+
         if not response.text:
             raise ValueError("No response text was returned from Gemini API")
             
