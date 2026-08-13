@@ -8,8 +8,6 @@ import os
 import sys
 from typing import List, Optional
 
-from . import agent
-
 PROVIDER_ENV_VARS = {
     "openai": "OPENAI_API_KEY",
     "claude": "ANTHROPIC_API_KEY",
@@ -73,6 +71,10 @@ def main(argv: Optional[List[str]] = None) -> int:
         )
 
     try:
+        # Import lazily so ``oju --help`` and argparse errors work even when
+        # provider SDKs have not been installed yet.
+        from . import agent
+
         response = agent.Agent(
             agent_name=args.agent_name,
             model=args.model,
