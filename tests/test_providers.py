@@ -223,6 +223,30 @@ def test_call_gemini_empty_response():
         mock_model.generate_content.assert_called_once()
 
 
+def test_call_gemini_empty_string_response():
+    """Test Gemini API call with empty string response text."""
+    class MockResponse:
+        def __init__(self, text=""):
+            self.text = text
+
+    with patch('oju.providers.genai') as mock_genai:
+        mock_response = MockResponse(text="")
+        mock_model = MagicMock()
+        mock_model.generate_content.return_value = mock_response
+        mock_genai.GenerativeModel.return_value = mock_model
+        mock_genai.configure.return_value = None
+
+        with pytest.raises(Exception) as excinfo:
+            call_gemini(
+                model="gemini-pro",
+                system_prompt="Test system prompt",
+                prompt="Test input",
+                api_key="test_key"
+            )
+
+        assert "No response text was returned from Gemini API" in str(excinfo.value)
+
+
 def test_call_gemini_api_error():
     """Test Gemini API call with API error."""
     with patch('oju.providers.genai') as mock_genai:
@@ -366,7 +390,7 @@ def test_call_gemini_successful_response():
 
 
 def test_call_openai_empty_response():
-    """Test OpenAI API call with empty response."""
+    """Test OpenAI API call with empty message content."""
     with patch('oju.providers.OpenAI') as mock_openai:
         # Setup mock response with empty content
         mock_client = MagicMock()
@@ -380,16 +404,77 @@ def test_call_openai_empty_response():
         mock_client.chat.completions.create.return_value = mock_response
         mock_openai.return_value = mock_client
         
-        # Call the function
-        response = call_openai(
-            model="gpt-4",
-            system_prompt="Test system",
-            prompt="Test input",
-            api_key="test_key"
-        )
-        
-        # Verify empty string is returned for empty content
-        assert response == ""
+        with pytest.raises(ValueError) as exc_info:
+            call_openai(
+                model="gpt-4",
+                system_prompt="Test system",
+                prompt="Test input",
+                api_key="test_key"
+            )
+
+        assert "No response text was returned from OpenAI API" in str(exc_info.value)
+
+
+def test_call_openai_empty_choices():
+    """Test OpenAI API call with no returned choices."""
+    with patch('oju.providers.OpenAI') as mock_openai:
+        mock_client = MagicMock()
+        mock_response = MagicMock()
+        mock_response.choices = []
+        mock_client.chat.completions.create.return_value = mock_response
+        mock_openai.return_value = mock_client
+
+        with pytest.raises(ValueError) as exc_info:
+            call_openai(
+                model="gpt-4",
+                system_prompt="Test system",
+                prompt="Test input",
+                api_key="test_key"
+            )
+
+        assert "No choices were returned from OpenAI API" in str(exc_info.value)
+
+
+def test_call_claude_empty_content_blocks():
+    """Test Claude API call with no returned content blocks."""
+    with patch('oju.providers.anthropic.Anthropic') as mock_anthropic:
+        mock_client = MagicMock()
+        mock_response = MagicMock()
+        mock_response.content = []
+        mock_client.messages.create.return_value = mock_response
+        mock_anthropic.return_value = mock_client
+
+        with pytest.raises(ValueError) as exc_info:
+            call_claude(
+                model="claude-3-opus-20240229",
+                system_prompt="Test system",
+                prompt="Test input",
+                api_key="test_key"
+            )
+
+        assert "No content blocks were returned from Anthropic API" in str(exc_info.value)
+
+
+def test_call_claude_empty_text_response():
+    """Test Claude API call with empty text in the first content block."""
+    with patch('oju.providers.anthropic.Anthropic') as mock_anthropic:
+        mock_client = MagicMock()
+        mock_response = MagicMock()
+        mock_content = MagicMock()
+        mock_content.text = ""
+        mock_response.content = [mock_content]
+        mock_client.messages.create.return_value = mock_response
+        mock_anthropic.return_value = mock_client
+
+        with pytest.raises(ValueError) as exc_info:
+            call_claude(
+                model="claude-3-opus-20240229",
+                system_prompt="Test system",
+                prompt="Test input",
+                api_key="test_key"
+            )
+
+        assert "No response text was returned from Anthropic API" in str(exc_info.value)
 
 
 def test_call_openai_with_openai_error():
