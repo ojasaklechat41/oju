@@ -1,6 +1,24 @@
-import os
+from pathlib import Path
 from typing import Optional
 from . import providers
+
+PROMPT_ROOT = Path(__file__).resolve().parent / "prompts"
+
+
+def _resolve_prompt_path(agent_name: str) -> Path:
+    prompt_root = PROMPT_ROOT.resolve()
+    prompt_path = (prompt_root / agent_name / "prompt.txt").resolve()
+
+    try:
+        prompt_path.relative_to(prompt_root)
+    except ValueError as e:
+        raise ValueError(
+            f"Invalid agent_name {agent_name!r}: prompt path must stay within "
+            f"{prompt_root}"
+        ) from e
+
+    return prompt_path
+
 
 def Agent(
     agent_name: str,
@@ -33,11 +51,9 @@ def Agent(
     if custom_system_prompt is not None:
         system_prompt = custom_system_prompt.strip()
     else:
-        prompt_path = os.path.join(
-            os.path.dirname(__file__), "prompts", agent_name, "prompt.txt"
-        )
+        prompt_path = _resolve_prompt_path(agent_name)
         try:
-            with open(prompt_path, "r", encoding='utf-8') as f:
+            with prompt_path.open("r", encoding="utf-8") as f:
                 system_prompt = f.read().strip()
             if not system_prompt:
                 raise ValueError(f"Prompt file {prompt_path} is empty")
