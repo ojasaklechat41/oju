@@ -144,3 +144,4 @@ ENV/
 !.vscode/tasks.json
 !.vscode/launch.json
 !.vscode/extensions.json
+.mindlap/config.json
