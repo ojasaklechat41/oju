@@ -8,7 +8,8 @@ def Agent(
     provider: str,
     api_key: str,
     prompt_input: str,
-    custom_system_prompt: Optional[str] = None
+    custom_system_prompt: Optional[str] = None,
+    temperature: float = 0.7
 ) -> str:
     """
     Executes an agent using the specified model provider and prompt.
@@ -20,6 +21,7 @@ def Agent(
         api_key: API key for the respective provider.
         prompt_input: User input to be processed by the agent.
         custom_system_prompt: Optional custom system prompt that overrides the file-based one.
+        temperature: Sampling temperature passed to the selected provider.
 
     Returns:
         str: The generated response from the model.
@@ -72,7 +74,8 @@ def Agent(
             model=model,
             system_prompt=system_prompt,
             prompt=prompt_input,
-            api_key=api_key
+            api_key=api_key,
+            temperature=temperature
         )
     except Exception as e:
         raise Exception(

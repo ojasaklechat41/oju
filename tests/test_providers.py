@@ -40,6 +40,7 @@ def test_call_openai_success():
         assert response == "Test response from OpenAI"
         mock_openai.assert_called_once_with(api_key="test_key")
         mock_client.chat.completions.create.assert_called_once()
+        assert mock_client.chat.completions.create.call_args.kwargs["temperature"] == 0.7
 
 
 def test_call_openai_invalid_key():
@@ -87,6 +88,7 @@ def test_call_claude_success():
         assert response == "Test response from Claude"
         mock_anthropic.assert_called_once_with(api_key="test_key")
         mock_client.messages.create.assert_called_once()
+        assert mock_client.messages.create.call_args.kwargs["temperature"] == 0.7
 
 
 def test_call_claude_invalid_key():
@@ -155,6 +157,34 @@ def test_call_gemini_success():
         mock_genai.configure.assert_called_once_with(api_key="test_key")
         mock_genai.GenerativeModel.assert_called_once_with(model_name="gemini-pro")
         mock_model.generate_content.assert_called_once()
+        assert mock_model.generate_content.call_args.kwargs["generation_config"] == {
+            "temperature": 0.7
+        }
+
+
+def test_provider_temperature_overrides():
+    """Test each provider receives an explicit temperature override."""
+    with patch('oju.providers.OpenAI') as mock_openai:
+        mock_client = MagicMock()
+        mock_client.chat.completions.create.return_value.choices = [MagicMock()]
+        mock_openai.return_value = mock_client
+        call_openai("gpt-4", "system", "prompt", "key", temperature=0.3)
+        assert mock_client.chat.completions.create.call_args.kwargs["temperature"] == 0.3
+
+    with patch('oju.providers.anthropic.Anthropic') as mock_anthropic:
+        mock_client = MagicMock()
+        mock_client.messages.create.return_value.content = [MagicMock()]
+        mock_anthropic.return_value = mock_client
+        call_claude("claude", "system", "prompt", "key", temperature=0.5)
+        assert mock_client.messages.create.call_args.kwargs["temperature"] == 0.5
+
+    with patch('oju.providers.genai') as mock_genai:
+        mock_response = MagicMock(text="response")
+        mock_genai.GenerativeModel.return_value.generate_content.return_value = mock_response
+        call_gemini("gemini", "system", "prompt", "key", temperature=0.4)
+        assert mock_genai.GenerativeModel.return_value.generate_content.call_args.kwargs[
+            "generation_config"
+        ] == {"temperature": 0.4}
 
 
 def test_call_gemini_invalid_key():
