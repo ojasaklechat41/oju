@@ -12,6 +12,13 @@ from oju.providers import (
     call_gemini
 )
 
+GEMINI_SAFETY_SETTINGS = {
+    "HARASSMENT": "BLOCK_NONE",
+    "HATE_SPEECH": "BLOCK_NONE",
+    "SEXUALLY_EXPLICIT": "BLOCK_NONE",
+    "DANGEROUS_CONTENT": "BLOCK_NONE",
+}
+
 
 def test_call_openai_success():
     """Test successful OpenAI API call."""
@@ -39,7 +46,15 @@ def test_call_openai_success():
         # Assertions
         assert response == "Test response from OpenAI"
         mock_openai.assert_called_once_with(api_key="test_key")
-        mock_client.chat.completions.create.assert_called_once()
+        mock_client.chat.completions.create.assert_called_once_with(
+            model="gpt-4",
+            messages=[
+                {"role": "system", "content": "Test system prompt"},
+                {"role": "user", "content": "Test input"},
+            ],
+            temperature=0.7,
+            max_tokens=2000,
+        )
 
 
 def test_call_openai_invalid_key():
@@ -86,7 +101,15 @@ def test_call_claude_success():
         # Assertions
         assert response == "Test response from Claude"
         mock_anthropic.assert_called_once_with(api_key="test_key")
-        mock_client.messages.create.assert_called_once()
+        mock_client.messages.create.assert_called_once_with(
+            model="claude-3-opus-20240229",
+            system="Test system prompt",
+            messages=[
+                {"role": "user", "content": "Test input"},
+            ],
+            max_tokens=4000,
+            temperature=0.7,
+        )
 
 
 def test_call_claude_invalid_key():
@@ -154,7 +177,10 @@ def test_call_gemini_success():
         assert response == "Test response from Gemini"
         mock_genai.configure.assert_called_once_with(api_key="test_key")
         mock_genai.GenerativeModel.assert_called_once_with(model_name="gemini-pro")
-        mock_model.generate_content.assert_called_once()
+        mock_model.generate_content.assert_called_once_with(
+            "Test system prompt\n\nUser: Test input\n\nAssistant:",
+            safety_settings=GEMINI_SAFETY_SETTINGS,
+        )
 
 
 def test_call_gemini_invalid_key():
@@ -220,7 +246,10 @@ def test_call_gemini_empty_response():
         # Verify the mocks were called as expected
         mock_genai.configure.assert_called_once_with(api_key="test_key")
         mock_genai.GenerativeModel.assert_called_once_with(model_name="gemini-pro")
-        mock_model.generate_content.assert_called_once()
+        mock_model.generate_content.assert_called_once_with(
+            "Test system prompt\n\nUser: Test input\n\nAssistant:",
+            safety_settings=GEMINI_SAFETY_SETTINGS,
+        )
 
 
 def test_call_gemini_api_error():
@@ -310,7 +339,15 @@ def test_call_openai_successful_response():
         # Verify the response
         assert response == "Test response"
         mock_openai.assert_called_once_with(api_key="test_key")
-        mock_client.chat.completions.create.assert_called_once()
+        mock_client.chat.completions.create.assert_called_once_with(
+            model="gpt-4",
+            messages=[
+                {"role": "system", "content": "Test system"},
+                {"role": "user", "content": "Test input"},
+            ],
+            temperature=0.7,
+            max_tokens=2000,
+        )
 
 
 def test_call_claude_successful_response():
@@ -337,7 +374,15 @@ def test_call_claude_successful_response():
         # Verify the response
         assert response == "Test response"
         mock_anthropic.assert_called_once_with(api_key="test_key")
-        mock_client.messages.create.assert_called_once()
+        mock_client.messages.create.assert_called_once_with(
+            model="claude-3-opus-20240229",
+            system="Test system",
+            messages=[
+                {"role": "user", "content": "Test input"},
+            ],
+            max_tokens=4000,
+            temperature=0.7,
+        )
 
 
 def test_call_gemini_successful_response():
@@ -362,7 +407,10 @@ def test_call_gemini_successful_response():
         assert response == "Test response"
         mock_genai.configure.assert_called_once_with(api_key="test_key")
         mock_genai.GenerativeModel.assert_called_once_with(model_name="gemini-pro")
-        mock_model.generate_content.assert_called_once()
+        mock_model.generate_content.assert_called_once_with(
+            "Test system\n\nUser: Test input\n\nAssistant:",
+            safety_settings=GEMINI_SAFETY_SETTINGS,
+        )
 
 
 def test_call_openai_empty_response():
