@@ -14,7 +14,9 @@ import google.generativeai as genai
 from google.api_core import exceptions as google_exceptions
 
 
-def call_openai(model: str, system_prompt: str, prompt: str, api_key: str) -> str:
+def call_openai(
+    model: str, system_prompt: str, prompt: str, api_key: str, temperature: float = 0.7
+) -> str:
     """
     Call the OpenAI API with the given parameters.
 
@@ -42,7 +44,7 @@ def call_openai(model: str, system_prompt: str, prompt: str, api_key: str) -> st
                 {"role": "system", "content": system_prompt},
                 {"role": "user", "content": prompt},
             ],
-            temperature=0.7,
+            temperature=temperature,
             max_tokens=2000,
         )
         return response.choices[0].message.content or ""
@@ -53,7 +55,9 @@ def call_openai(model: str, system_prompt: str, prompt: str, api_key: str) -> st
         raise Exception(error_msg) from e
 
 
-def call_claude(model: str, system_prompt: str, prompt: str, api_key: str) -> str:
+def call_claude(
+    model: str, system_prompt: str, prompt: str, api_key: str, temperature: float = 0.7
+) -> str:
     """
     Call the Anthropic Claude API with the given parameters.
 
@@ -82,7 +86,7 @@ def call_claude(model: str, system_prompt: str, prompt: str, api_key: str) -> st
                 {"role": "user", "content": prompt}
             ],
             max_tokens=4000,
-            temperature=0.7,
+            temperature=temperature,
         )
         return response.content[0].text
     except (AnthropicError, RateLimitError, APIConnectionError) as e:
@@ -93,7 +97,9 @@ def call_claude(model: str, system_prompt: str, prompt: str, api_key: str) -> st
         raise Exception(error_msg) from e
 
 
-def call_gemini(model: str, system_prompt: str, prompt: str, api_key: str) -> str:
+def call_gemini(
+    model: str, system_prompt: str, prompt: str, api_key: str, temperature: float = 0.7
+) -> str:
     """
     Call the Google Gemini API with the given parameters.
 
@@ -122,6 +128,7 @@ def call_gemini(model: str, system_prompt: str, prompt: str, api_key: str) -> st
         
         response = model_instance.generate_content(
             full_prompt,
+            generation_config={"temperature": temperature},
             safety_settings={
                 "HARASSMENT": "BLOCK_NONE",
                 "HATE_SPEECH": "BLOCK_NONE",

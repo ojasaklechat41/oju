@@ -151,6 +151,7 @@ except Exception as e:
 Run multiple agents in parallel for complex workflows:
 
 ```python
+import os
 from concurrent.futures import ThreadPoolExecutor
 from oju.agent import Agent
 
@@ -163,6 +164,7 @@ agent_configs = [
         'agent_name': 'researcher',
         'model': 'gpt-4',
         'provider': 'openai',
+        'api_key': os.getenv('OPENAI_API_KEY'),
         'prompt_input': 'Research the latest AI trends',
         'temperature': 0.7
     },
@@ -170,6 +172,7 @@ agent_configs = [
         'agent_name': 'summarizer',
         'model': 'claude-3-opus-20240229',
         'provider': 'claude',
+        'api_key': os.getenv('ANTHROPIC_API_KEY'),
         'prompt_input': 'Summarize this research',
         'temperature': 0.3
     },
@@ -177,6 +180,7 @@ agent_configs = [
         'agent_name': 'critic',
         'model': 'gemini-pro',
         'provider': 'gemini',
+        'api_key': os.getenv('GOOGLE_API_KEY'),
         'prompt_input': 'Provide constructive criticism',
         'temperature': 0.5
     }

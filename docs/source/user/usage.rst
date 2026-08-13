@@ -62,6 +62,7 @@ You can run multiple agents in parallel for more complex workflows:
 
 .. code-block:: python
 
+   import os
    from concurrent.futures import ThreadPoolExecutor
    from oju.agent import Agent
 
@@ -74,6 +75,7 @@ You can run multiple agents in parallel for more complex workflows:
            'agent_name': 'research_agent',
            'model': 'gpt-4',
            'provider': 'openai',
+           'api_key': os.getenv('OPENAI_API_KEY'),
            'prompt_input': 'Research the latest AI trends',
            'temperature': 0.7
        },
@@ -81,6 +83,7 @@ You can run multiple agents in parallel for more complex workflows:
            'agent_name': 'summarizer_agent',
            'model': 'claude-3-opus-20240229',
            'provider': 'claude',
+           'api_key': os.getenv('ANTHROPIC_API_KEY'),
            'prompt_input': 'Summarize this research',
            'temperature': 0.3
        },
@@ -88,6 +91,7 @@ You can run multiple agents in parallel for more complex workflows:
            'agent_name': 'critic_agent',
            'model': 'gemini-pro',
            'provider': 'gemini',
+           'api_key': os.getenv('GOOGLE_API_KEY'),
            'prompt_input': 'Provide constructive criticism',
            'temperature': 0.5
        }

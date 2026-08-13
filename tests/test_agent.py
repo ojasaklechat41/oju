@@ -24,7 +24,8 @@ def test_agent_with_custom_system_prompt(create_test_prompt_file):
             model="gpt-4",
             system_prompt="Custom system prompt",
             prompt="Test input",
-            api_key="test_key"
+            api_key="test_key",
+            temperature=0.7
         )
 
 
@@ -61,7 +62,8 @@ def test_agent_with_prompt_file(tmp_path, monkeypatch):
             model="gpt-4",
             system_prompt=prompt_content,
             prompt="Test input",
-            api_key="test_key"
+            api_key="test_key",
+            temperature=0.7
         )
 
 
@@ -182,3 +184,41 @@ def test_agent_api_error_handling(tmp_path, monkeypatch):
         
         assert "Error getting completion from openai (gpt-4): API Error" in str(exc_info.value)
         mock_call.assert_called_once()
+
+
+def test_agent_passes_explicit_temperature():
+    """Test an explicit temperature is passed to the selected provider."""
+    with patch('oju.providers.call_openai', return_value="Test response") as mock_call:
+        response = agent.Agent(
+            agent_name="test_agent",
+            model="gpt-4",
+            provider="openai",
+            api_key="test_key",
+            prompt_input="Test input",
+            custom_system_prompt="Test prompt",
+            temperature=0.3,
+        )
+
+    assert response == "Test response"
+    mock_call.assert_called_once_with(
+        model="gpt-4",
+        system_prompt="Test prompt",
+        prompt="Test input",
+        api_key="test_key",
+        temperature=0.3,
+    )
+
+
+def test_agent_accepts_parallel_configuration():
+    """Test documented Agent(**config) temperature configurations are accepted."""
+    with patch('oju.providers.call_openai', return_value="Test response") as mock_call:
+        agent.Agent(**{
+            "agent_name": "test_agent",
+            "model": "gpt-4",
+            "provider": "openai",
+            "api_key": "test_key",
+            "prompt_input": "Test input",
+            "temperature": 0.7,
+        })
+
+    assert mock_call.call_args.kwargs["temperature"] == 0.7
