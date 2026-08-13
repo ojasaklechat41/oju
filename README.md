@@ -103,6 +103,47 @@ Why do programmers prefer dark mode?
 Because light attracts bugs! 🐛
 ```
 
+## CLI Usage
+
+OJU installs an `oju` command-line entry point for one-shot agent invocations without writing
+any Python.
+
+```bash
+oju --agent-name <name> \
+    --provider <openai|claude|gemini> \
+    --model <model> \
+    --prompt "<text>" \
+    [--api-key <key>] \
+    [--system-prompt "<text>"]
+```
+
+### Flags
+
+| Flag | Required | Description |
+|------|----------|-------------|
+| `--agent-name` | Yes | Name of the agent (used to locate its prompt directory under `oju/prompts`). |
+| `--provider` | Yes | LLM provider to use: `openai`, `claude`, or `gemini`. |
+| `--model` | Yes | Model name to use for the given provider (e.g. `gpt-4`, `claude-3-opus-20240229`). |
+| `--prompt` | Yes | User prompt to send to the agent. |
+| `--api-key` | No | API key for the provider. If omitted, it's read from the matching environment variable (`OPENAI_API_KEY`, `ANTHROPIC_API_KEY`, or `GOOGLE_API_KEY`). |
+| `--system-prompt` | No | Custom system prompt that overrides the file-based one. |
+
+### Example
+
+```bash
+export ANTHROPIC_API_KEY="your-anthropic-key"
+
+oju --agent-name expert \
+    --provider claude \
+    --model claude-3-opus-20240229 \
+    --prompt "Explain quantum computing in simple terms"
+```
+
+The response is printed to stdout and the command exits `0` on success. Missing or invalid
+arguments print a usage error (not a stack trace) and exit non-zero.
+
+Run `oju --help` (or `python -m oju.cli --help`) to see the full flag reference.
+
 ## Available Models
 
 | Provider | Supported Models |
