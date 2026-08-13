@@ -14,6 +14,13 @@ import google.generativeai as genai
 from google.api_core import exceptions as google_exceptions
 
 
+def _require_provider_text(text: Optional[str], empty_response_message: str) -> str:
+    """Normalize empty successful payloads into provider-specific ValueErrors."""
+    if text in (None, ""):
+        raise ValueError(empty_response_message)
+    return text
+
+
 def call_openai(model: str, system_prompt: str, prompt: str, api_key: str) -> str:
     """
     Call the OpenAI API with the given parameters.
@@ -45,7 +52,13 @@ def call_openai(model: str, system_prompt: str, prompt: str, api_key: str) -> st
             temperature=0.7,
             max_tokens=2000,
         )
-        return response.choices[0].message.content or ""
+        if not response.choices:
+            raise ValueError("No choices were returned from OpenAI API")
+
+        return _require_provider_text(
+            response.choices[0].message.content,
+            "No response text was returned from OpenAI API",
+        )
     except OpenAIError as e:
         error_msg = f"OpenAI API error: {str(e)}"
         if "Incorrect API key" in str(e):
@@ -84,7 +97,13 @@ def call_claude(model: str, system_prompt: str, prompt: str, api_key: str) -> st
             max_tokens=4000,
             temperature=0.7,
         )
-        return response.content[0].text
+        if not response.content:
+            raise ValueError("No content blocks were returned from Anthropic API")
+
+        return _require_provider_text(
+            response.content[0].text,
+            "No response text was returned from Anthropic API",
+        )
     except (AnthropicError, RateLimitError, APIConnectionError) as e:
         error_msg = f"Anthropic API error: {str(e)}"
         error_str = str(e).lower()
